@@ -28,7 +28,7 @@ export const mockNewsArticles: NewsArticle[] = [
     category: 'Politics',
     source: 'Reuters',
     timestamp: '2 hours ago',
-    url: 'https://example.com',
+    url: 'https://www.reuters.com/world/',
     trending: true,
   },
   {
@@ -38,7 +38,7 @@ export const mockNewsArticles: NewsArticle[] = [
     category: 'Technology',
     source: 'TechCrunch',
     timestamp: '4 hours ago',
-    url: 'https://example.com',
+    url: 'https://techcrunch.com/',
     trending: true,
   },
   {
@@ -48,7 +48,7 @@ export const mockNewsArticles: NewsArticle[] = [
     category: 'Finance',
     source: 'Bloomberg',
     timestamp: '1 hour ago',
-    url: 'https://example.com',
+    url: 'https://www.bloomberg.com/markets',
   },
   {
     id: '4',
@@ -57,7 +57,7 @@ export const mockNewsArticles: NewsArticle[] = [
     category: 'Sports',
     source: 'ESPN',
     timestamp: '3 hours ago',
-    url: 'https://example.com',
+    url: 'https://www.espn.com/',
   },
   {
     id: '5',
@@ -66,7 +66,7 @@ export const mockNewsArticles: NewsArticle[] = [
     category: 'Health',
     source: 'Medical News Today',
     timestamp: '5 hours ago',
-    url: 'https://example.com',
+    url: 'https://www.medicalnewstoday.com/',
     trending: true,
   },
   {
@@ -76,7 +76,7 @@ export const mockNewsArticles: NewsArticle[] = [
     category: 'Science',
     source: 'Nature',
     timestamp: '7 hours ago',
-    url: 'https://example.com',
+    url: 'https://www.nature.com/',
   },
   {
     id: '7',
@@ -85,7 +85,7 @@ export const mockNewsArticles: NewsArticle[] = [
     category: 'Entertainment',
     source: 'Variety',
     timestamp: '6 hours ago',
-    url: 'https://example.com',
+    url: 'https://variety.com/',
   },
   {
     id: '8',
@@ -94,7 +94,7 @@ export const mockNewsArticles: NewsArticle[] = [
     category: 'Business',
     source: 'Wall Street Journal',
     timestamp: '8 hours ago',
-    url: 'https://example.com',
+    url: 'https://www.wsj.com/',
   },
   {
     id: '9',
@@ -103,7 +103,7 @@ export const mockNewsArticles: NewsArticle[] = [
     category: 'Politics',
     source: 'Associated Press',
     timestamp: '9 hours ago',
-    url: 'https://example.com',
+    url: 'https://apnews.com/',
   },
   {
     id: '10',
@@ -112,7 +112,7 @@ export const mockNewsArticles: NewsArticle[] = [
     category: 'Technology',
     source: 'MIT Technology Review',
     timestamp: '5 hours ago',
-    url: 'https://example.com',
+    url: 'https://www.technologyreview.com/',
   },
   {
     id: '11',
@@ -121,7 +121,7 @@ export const mockNewsArticles: NewsArticle[] = [
     category: 'Finance',
     source: 'CoinDesk',
     timestamp: '4 hours ago',
-    url: 'https://example.com',
+    url: 'https://www.coindesk.com/',
   },
   {
     id: '12',
@@ -130,7 +130,7 @@ export const mockNewsArticles: NewsArticle[] = [
     category: 'Sports',
     timestamp: '10 hours ago',
     source: 'Olympic Channel',
-    url: 'https://example.com',
+    url: 'https://olympics.com/',
   },
 ];
 

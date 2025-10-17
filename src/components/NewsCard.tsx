@@ -63,22 +63,26 @@ const NewsCard = ({ article, onSave, isSaved = false }: NewsCardProps) => {
     utteranceRef.current = null;
   };
 
-  const speak = () => {
+  const speak = (resumeFromIndex?: number) => {
     if (!('speechSynthesis' in window)) {
       toast.error('Text-to-Speech not supported in this browser.');
       return;
     }
     stopSpeaking();
-    const utter = new SpeechSynthesisUtterance(article.summary);
+    const text = article.summary;
+    const startIndex = Math.max(0, Math.min(resumeFromIndex ?? 0, text.length - 1));
+    const utter = new SpeechSynthesisUtterance(startIndex ? text.slice(startIndex) : text);
     utter.rate = rate;
     utter.volume = volume;
     if (selectedVoice) utter.voice = selectedVoice;
-    utter.onstart = () => { setIsSpeaking(true); setIsPaused(false); setProgress(0); };
+    utter.onstart = () => { setIsSpeaking(true); setIsPaused(false); };
     utter.onend = () => { setIsSpeaking(false); setIsPaused(false); setProgress(100); };
     utter.onboundary = (ev: SpeechSynthesisEvent) => {
-      const charIndex = (ev as any).charIndex ?? 0;
-      const total = article.summary.length || 1;
+      const charIndexLocal = (ev as any).charIndex ?? 0;
+      const charIndex = startIndex + charIndexLocal;
+      const total = text.length || 1;
       setProgress(Math.min(100, Math.round((charIndex / total) * 100)));
+      (utteranceRef as any).currentCharIndex = charIndex; // track globally
     };
     utteranceRef.current = utter;
     window.speechSynthesis.speak(utter);
@@ -94,6 +98,16 @@ const NewsCard = ({ article, onSave, isSaved = false }: NewsCardProps) => {
       setIsPaused(true);
     }
   };
+
+  // Apply live changes by restarting from approximate current index
+  useEffect(() => {
+    if (isSpeaking && !isPaused && utteranceRef.current) {
+      const currentIndex = (utteranceRef as any).currentCharIndex as number | undefined;
+      stopSpeaking();
+      speak(currentIndex);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rate, volume, voiceUri]);
 
   return (
     <Card className={`group overflow-hidden transition-all duration-300 hover:shadow-card-hover animate-fade-in bg-gradient-card ${isSpeaking ? 'ring-2 ring-primary' : ''}`}>
@@ -192,12 +206,27 @@ const NewsCard = ({ article, onSave, isSaved = false }: NewsCardProps) => {
         <Button 
           variant="outline" 
           className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
-          asChild
+          onClick={() => {
+            const url = article.url;
+            if (!url || typeof url !== 'string') {
+              toast.error('Article link is unavailable.');
+              return;
+            }
+            try {
+              const opened = window.open(url, '_blank', 'noopener,noreferrer');
+              if (!opened) {
+                // Popup blocked, show user-friendly message
+                toast.error('Please allow popups for this site to open articles in new tabs.');
+              }
+            } catch (error) {
+              toast.error('Unable to open article. Please try again.');
+            }
+          }}
+          aria-disabled={!article.url}
+          title={article.url ? article.url : 'No link available'}
         >
-          <a href={article.url} target="_blank" rel="noopener noreferrer">
-            Read Full Article
-            <ExternalLink className="ml-2 h-4 w-4" />
-          </a>
+          Read Full Article
+          <ExternalLink className="ml-2 h-4 w-4" />
         </Button>
       </CardFooter>
     </Card>

@@ -18,7 +18,10 @@ const Header = ({ onSearch }: HeaderProps) => {
 
   type Lang = 'en' | 'hi' | 'mr';
   const [lang, setLang] = useState<Lang>(() => (localStorage.getItem('newsai-lang') as Lang) || 'en');
-  useEffect(() => { localStorage.setItem('newsai-lang', lang); }, [lang]);
+  useEffect(() => { 
+    localStorage.setItem('newsai-lang', lang);
+    window.dispatchEvent(new CustomEvent('newsai-lang-change', { detail: lang }));
+  }, [lang]);
 
   const t = useMemo(() => {
     const dict: Record<Lang, Record<string, string>> = {

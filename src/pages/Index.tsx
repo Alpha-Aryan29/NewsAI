@@ -1,16 +1,20 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Hero from '@/components/Hero';
 import NewsCard from '@/components/NewsCard';
 import CategoryFilter from '@/components/CategoryFilter';
 import { mockNewsArticles, Category } from '@/data/newsData';
+import { useNews } from '@/hooks/useNews';
 import { TrendingUp } from 'lucide-react';
 
 const Index = () => {
   const [selectedCategory, setSelectedCategory] = useState<Category | 'All'>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [savedArticles, setSavedArticles] = useState<Set<string>>(new Set());
+  // Simple i18n: read header's persisted language for headings
+  const [lang, setLang] = useState<'en' | 'hi' | 'mr'>((localStorage.getItem('newsai-lang') as 'en' | 'hi' | 'mr') || 'en');
+  const { data: liveNews = [], isLoading, isError } = useNews('', lang);
 
   const handleSaveArticle = (id: string) => {
     setSavedArticles((prev) => {
@@ -25,7 +29,18 @@ const Index = () => {
   };
 
   const filteredArticles = useMemo(() => {
-    let filtered = mockNewsArticles;
+    const base = liveNews.length ? liveNews.map((n, i) => ({
+      id: n.id || String(i),
+      title: n.title,
+      summary: n.description,
+      category: (selectedCategory !== 'All' ? selectedCategory : 'Technology') as Category,
+      source: n.source,
+      timestamp: new Date(n.publishedAt).toLocaleString(),
+      url: n.url,
+      trending: i < 6,
+    })) : mockNewsArticles;
+
+    let filtered = base;
 
     if (selectedCategory !== 'All') {
       filtered = filtered.filter((article) => article.category === selectedCategory);
@@ -42,15 +57,21 @@ const Index = () => {
     }
 
     return filtered;
-  }, [selectedCategory, searchQuery]);
+  }, [selectedCategory, searchQuery, liveNews]);
 
-  const trendingArticles = useMemo(
-    () => mockNewsArticles.filter((article) => article.trending),
-    []
-  );
+  const trendingArticles = useMemo(() => {
+    const base = filteredArticles;
+    return base.filter((a) => a.trending).slice(0, 6);
+  }, [filteredArticles]);
 
-  // Simple i18n: read header's persisted language for headings
-  const lang = (localStorage.getItem('newsai-lang') as 'en' | 'hi' | 'mr') || 'en';
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent<'en' | 'hi' | 'mr'>).detail;
+      if (detail) setLang(detail);
+    };
+    window.addEventListener('newsai-lang-change', handler as EventListener);
+    return () => window.removeEventListener('newsai-lang-change', handler as EventListener);
+  }, []);
   const dict = {
     en: { trending: 'Trending Now', latest: 'Latest News', results: 'Search Results', articles: 'articles' },
     hi: { trending: 'ट्रेंडिंग', latest: 'ताज़ा समाचार', results: 'खोज परिणाम', articles: 'लेख' },
@@ -102,7 +123,11 @@ const Index = () => {
               onSelectCategory={setSelectedCategory}
             />
 
-            {filteredArticles.length > 0 ? (
+            {isLoading ? (
+              <div className="text-center py-12 text-muted-foreground">Loading news…</div>
+            ) : isError ? (
+              <div className="text-center py-12 text-destructive">Failed to load news. Showing sample articles.</div>
+            ) : filteredArticles.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredArticles.map((article, index) => (
                   <div key={article.id} style={{ animationDelay: `${index * 0.1}s` }}>
